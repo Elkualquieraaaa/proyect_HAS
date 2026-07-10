@@ -28,6 +28,7 @@ public class PlayerController : MonoBehaviour
     {
         rigid = GetComponent<Rigidbody>();
         Collider = GetComponent<Collider>();
+        Controls.Player.Jump.performed += OnJump;
         Controls.Player.Enable();
     }
     void Start()
@@ -41,19 +42,21 @@ public class PlayerController : MonoBehaviour
 
         MoveVector = Controls.Player.Move.ReadValue<Vector2>();
 
+
         MovePlayer(MoveVector);
     }
 
     private void OnDisable()
     {
         Controls.Player.Disable();
+        Controls.Player.Jump.performed -= OnJump;
     }
 
     public void MovePlayer(Vector2 Vector)
     {
-        Vector3 Horizontal = new Vector3(Vector.x*Velocity*Time.deltaTime,0,Vector.y*Velocity*Time.deltaTime);
+        Vector3 Horizontal = new Vector3(Vector.x*Velocity,rigid.linearVelocity.y,Vector.y*Velocity);
 
-        rigid.MovePosition(rigid.position+Horizontal);
+        rigid.linearVelocity = Horizontal;
     }
 
     private void OnDrawGizmos()
@@ -61,5 +64,13 @@ public class PlayerController : MonoBehaviour
         Gizmos.color = Color.green;
 
         Gizmos.DrawRay(Detector.position,Vector3.down*Distance);
+    }
+
+    private void OnJump(InputAction.CallbackContext context)
+    {
+        if (IsGrounded)
+        {
+            rigid.AddForce(Vector3.up * JumpForce,ForceMode.Impulse);
+        }
     }
 }
