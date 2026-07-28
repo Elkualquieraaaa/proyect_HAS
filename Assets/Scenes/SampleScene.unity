@@ -1256,6 +1256,7 @@ GameObject:
   - component: {fileID: 867825952}
   - component: {fileID: 867825954}
   - component: {fileID: 919132148948321360}
+  - component: {fileID: 919132148948321361}
   m_Layer: 0
   m_Name: Breathing Idle
   m_TagString: Untagged
@@ -1276,6 +1277,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   Velocity: 5
+  RotationSpeed: 10
   JumpForce: 5
   GroundMask:
     serializedVersion: 2
@@ -1283,6 +1285,35 @@ MonoBehaviour:
   Detector: {fileID: 145180970}
   Distance: 1.12
   IsGrounded: 0
+  Camera: {fileID: 251803565}
+--- !u!95 &919132148948321361
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 919132148948321359}
+  m_Enabled: 1
+  m_Avatar: {fileID: 9000000, guid: ad057b20a53ef504e8cbe50f6e84cc10, type: 3}
+  m_Controller: {fileID: 9100000, guid: 17368596e79d8ec43a5a0eda3bbce13e, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: "\nBinding warning: Some generic clip(s) animate transforms that
+    are already bound by a Humanoid avatar. These transforms can only be changed
+    by Humanoid clips.\n\tTransform 'mixamorig:Hips'\n\tTransform 'mixamorig:LeftFoot'\n\tTransform
+    'mixamorig:LeftHandThumb2'\n\tTransform 'mixamorig:LeftHandIndex1'\n\tTransform
+    'mixamorig:LeftHandPinky2'\n\tTransform 'mixamorig:Spine1'\n\tTransform 'mixamorig:LeftToeBase'\n\tTransform
+    'mixamorig:LeftHandThumb3'\n\tTransform 'mixamorig:RightArm'\n\tTransform 'mixamorig:LeftLeg'\n\tand
+    more ...\n\tFrom animation clip 'mixamo.com'"
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!4 &1031632035085771944
 Transform:
   m_ObjectHideFlags: 0

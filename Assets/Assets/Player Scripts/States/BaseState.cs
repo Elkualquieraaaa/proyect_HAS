@@ -2,9 +2,11 @@ using UnityEngine;
 
 public abstract class BaseState
 {
-    protected BaseState()
-    {
 
+    protected PlayerController controller;
+    protected BaseState(PlayerController Controller)
+    {
+        controller = Controller;
     }
 
     public abstract void Enter();
@@ -13,5 +15,5 @@ public abstract class BaseState
 
     public abstract void Fixed();
 
-    public abstract void Exit();
+    public abstract void Exit(BaseState state);
 }
