@@ -15,5 +15,5 @@ public abstract class BaseState
 
     public abstract void Fixed();
 
-    public abstract void Exit(BaseState state);
+    public abstract void Exit(BaseState state, float TransitionTime);
 }

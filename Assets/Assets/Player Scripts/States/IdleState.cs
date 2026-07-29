@@ -8,23 +8,27 @@ public class IdleState : BaseState
 
     public override void Enter()
     {
-        Debug.Log("Se entro en el estado idle");
-        controller.Animator1.CrossFade("Idle",0.05f);
+        controller.Animator1.CrossFade("Idle", controller.TransitionTime1);
     }
+
     public override void Fixed()
     {
     }
 
     public override void Update()
     {
-        if (controller.GetMoveVector() != Vector2.zero)
+        if (controller.GetMoveVector() != Vector2.zero && !controller.IsSprinting1)
         {
-            Exit(controller.Walk);
+            Exit(controller.Walk, 0.05f);
+        }
+        else if (controller.GetMoveVector() != Vector2.zero && controller.IsSprinting1)
+        {
+            Exit(controller.Run, 0.05f);
         }
     }
 
-    public override void Exit(BaseState state)
+    public override void Exit(BaseState state, float TransitionTime)
     {
-        controller.ChangeState(state);
+        controller.ChangeState(state, TransitionTime);
     }
 }

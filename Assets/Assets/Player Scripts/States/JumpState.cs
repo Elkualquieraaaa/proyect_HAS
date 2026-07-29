@@ -9,8 +9,7 @@ public class JumpState : BaseState
 
     public override void Enter()
     {
-        Debug.Log("Se entro en el estado Jump");
-        controller.Animator1.CrossFade("Jump", 0.05f);
+        controller.Animator1.CrossFade("Jump",controller.TransitionTime1);
     }
 
     public override void Fixed()
@@ -22,26 +21,14 @@ public class JumpState : BaseState
 
         if (controller.Rigid.linearVelocity.y < -0.1f && controller.IsGrounded)
         {
-            Debug.Log("toco el suelo");
-            controller.StartCoroutine(Landing());
+            Exit(controller.LandingState, 0.05f);
         }
     }
 
-    IEnumerator Landing()
+
+
+    public override void Exit(BaseState state, float TransitionTime)
     {
-        controller.Animator1.CrossFade("Landing", 0.05f);
-
-        yield return null;
-        AnimatorStateInfo info = controller.Animator1.GetCurrentAnimatorStateInfo(0);
-
-
-        yield return new WaitForSeconds(info.length);
-
-        Exit(controller.Idle);
-    }
-
-    public override void Exit(BaseState state)
-    {
-        controller.ChangeState(state);
+        controller.ChangeState(state, TransitionTime);
     }
 }

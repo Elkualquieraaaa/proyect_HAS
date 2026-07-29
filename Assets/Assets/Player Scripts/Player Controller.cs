@@ -12,12 +12,17 @@ public class PlayerController : MonoBehaviour
     private Collider Collider;
     private Vector2 MoveVector;
     private Animator Animator;
+    private float TransitionTime;
+    private float ActualVelocity;
+    private bool IsSprinting;
+
     public bool IsGrounded;
 
     public BaseState Actualstate;
 
-
-    [SerializeField] float Velocity;
+ 
+    [SerializeField] float NormalVelocity;
+    [SerializeField] float SprintVelocity;
     [SerializeField] float RotationSpeed;
     [SerializeField] float JumpForce;
     [SerializeField] LayerMask GroundMask;
@@ -30,10 +35,14 @@ public class PlayerController : MonoBehaviour
     public IdleState Idle;
     public JumpState Jump;
     public WalkState Walk;
+    public LandingState LandingState;
+    public RunState Run;
 
     public Animator Animator1 { get => Animator; set => Animator = value; }
     public bool IsGrounded1 { get => IsGrounded; set => IsGrounded = value; }
     public Rigidbody Rigid { get => rigid; set => rigid = value; }
+    public float TransitionTime1 { get => TransitionTime; set => TransitionTime = value; }
+    public bool IsSprinting1 { get => IsSprinting; set => IsSprinting = value; }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
@@ -48,6 +57,7 @@ public class PlayerController : MonoBehaviour
         Animator1 = GetComponent<Animator>();
 
         Controls.Player.Jump.performed += OnJump;
+        Controls.Player.Sprint.performed += ToggleSprint;
         Controls.Player.Enable();
     }
     void Start()
@@ -55,8 +65,12 @@ public class PlayerController : MonoBehaviour
         Idle = new IdleState(this);
         Jump = new JumpState(this);
         Walk = new WalkState(this);
+        LandingState = new LandingState(this);
+        Run = new RunState(this);
 
-        ChangeState(Idle);
+        ChangeState(Idle, 0.05f);
+
+        ChangeVelocity(NormalVelocity);
     }
 
     void Update()
@@ -78,15 +92,16 @@ public class PlayerController : MonoBehaviour
     {
         Controls.Player.Disable();
         Controls.Player.Jump.performed -= OnJump;
+        Controls.Player.Sprint.performed -= ToggleSprint;   
     }
 
     public void MovePlayer(Vector2 Vector)
     {
         Vector3 forward = Camera.transform.forward;
         Vector3 right = Camera.transform.right;
-        
+
         forward.y = 0;
-        right.y = 0; 
+        right.y = 0;
 
         forward.Normalize();
         right.Normalize();
@@ -95,7 +110,7 @@ public class PlayerController : MonoBehaviour
 
         Vector3 MoveVector = (forward * Vector.y + right * Vector.x);
 
-        Vector3 FinalVector = MoveVector * Velocity;
+        Vector3 FinalVector = MoveVector * ActualVelocity;
 
         FinalVector.y = currentvelocityY;
 
@@ -103,7 +118,7 @@ public class PlayerController : MonoBehaviour
 
         Quaternion targetrotation = Quaternion.LookRotation(MoveVector);
 
-        transform.rotation = Quaternion.Slerp(transform.rotation,targetrotation, RotationSpeed * Time.deltaTime);
+        transform.rotation = Quaternion.Slerp(transform.rotation, targetrotation, RotationSpeed * Time.deltaTime);
     }
 
     private void OnDrawGizmos()
@@ -118,7 +133,23 @@ public class PlayerController : MonoBehaviour
         if (IsGrounded1)
         {
             Rigid.AddForce(Vector3.up * JumpForce, ForceMode.Impulse);
-            ChangeState(Jump);
+            ChangeState(Jump, 0.05f);
+        }
+    }
+
+    private void ToggleSprint(InputAction.CallbackContext context)
+    {
+        IsSprinting1 = !IsSprinting1;
+
+        if (IsSprinting1)
+        {
+            Debug.Log("Esta corriendo");
+            ChangeVelocity(SprintVelocity);
+        }
+        else
+        {
+            Debug.Log("Esta caminando");
+            ChangeVelocity(NormalVelocity);
         }
     }
 
@@ -127,9 +158,15 @@ public class PlayerController : MonoBehaviour
         return MoveVector;
     }
 
-    public void ChangeState(BaseState state)
+    public void ChangeVelocity(float velocity)
+    {
+        ActualVelocity = velocity;
+    }
+
+    public void ChangeState(BaseState state, float TransitionTime)
     {
         Actualstate = state;
+        this.TransitionTime1 = TransitionTime;
         Actualstate.Enter();
     }
 }
