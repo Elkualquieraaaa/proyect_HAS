@@ -24,6 +24,11 @@ public class WalkState : BaseState
         {
             Exit(controller.Run, 0.75f);
         }
+
+        if (!controller.IsGrounded)
+        {
+            Exit(controller.Fall, 0.75f);
+        }
     }
 
     public override void Fixed()

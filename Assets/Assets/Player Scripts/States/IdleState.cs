@@ -25,6 +25,11 @@ public class IdleState : BaseState
         {
             Exit(controller.Run, 0.05f);
         }
+
+        if (!controller.IsGrounded)
+        {
+            Exit(controller.Fall, 0.75f);
+        }
     }
 
     public override void Exit(BaseState state, float TransitionTime)

@@ -18,10 +18,9 @@ public class JumpState : BaseState
 
     public override void Update()
     {
-
-        if (controller.Rigid.linearVelocity.y < -0.1f && controller.IsGrounded)
+        if (controller.Rigid.linearVelocity.y < -0.1)
         {
-            Exit(controller.LandingState, 0.05f);
+            Exit(controller.Fall, 0.75f);
         }
     }
 

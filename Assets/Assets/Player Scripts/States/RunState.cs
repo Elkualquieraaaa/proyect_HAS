@@ -28,6 +28,11 @@ public class RunState : BaseState
         {
             Exit(controller.Walk, 0.75f);
         }
+
+        if (!controller.IsGrounded)
+        {
+            Exit(controller.Fall, 0.75f);
+        }
     }
 
     public override void Exit(BaseState state, float TransitionTime)

@@ -27,28 +27,46 @@ public class LandingState : BaseState
 
     IEnumerator Landing()
     {
-        controller.Animator1.CrossFade("Landing", 0.05f);
+        bool IsMoving = controller.GetMoveVector() != Vector2.zero;
+
+        if (IsMoving)
+        {
+            controller.Animator1.SetLayerWeight(1, 0.7f);
+            controller.Animator1.CrossFade("Landing",0.05f,1);
+        }
+        else
+        {
+            controller.Animator1.SetLayerWeight(1, 0f);
+            controller.Animator1.CrossFade("Landing", 0.05f, 0);
+        }
 
         yield return null;
 
+        int ActualLayer = IsMoving ? 1 : 0;
 
         yield return new WaitUntil(() =>
-        controller.Animator1.GetCurrentAnimatorStateInfo(0).IsName("Landing")  && controller.Animator1.GetCurrentAnimatorStateInfo(0).normalizedTime >= 1f || controller.GetMoveVector() != Vector2.zero);
+        controller.Animator1.GetCurrentAnimatorStateInfo(ActualLayer).IsName("Landing")  && controller.Animator1.GetCurrentAnimatorStateInfo(ActualLayer).normalizedTime >= 1f || controller.GetMoveVector() != Vector2.zero);
 
         if (controller.Actualstate != this) yield break;
 
-        if (controller.GetMoveVector() != Vector2.zero || !controller.IsSprinting1)
+
+        if (controller.GetMoveVector() != Vector2.zero)
         {
-            Exit(controller.Walk, 0.75f);
-        }
-        if (controller.GetMoveVector() != Vector2.zero || controller.IsSprinting1)
-        {
-            Exit(controller.Run,0.75f);
+            if (!controller.IsSprinting1)
+            {
+                Exit(controller.Walk, 0.75f);
+                controller.StartCoroutine(controller.ResetLandingLayer());
+            }
+            else
+            {
+                Debug.Log("se cambio a RUn en Landing");
+                Exit(controller.Run, 0.75f);
+                controller.StartCoroutine(controller.ResetLandingLayer());
+            }
         }
         else
         {
             Exit(controller.Idle, 0.25f);
-            Debug.Log("se cumplio tiempo de animacion");
         }
 
     }

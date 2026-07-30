@@ -1,4 +1,7 @@
+using JetBrains.Annotations;
+using System.Collections;
 using Unity.Cinemachine;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -20,7 +23,7 @@ public class PlayerController : MonoBehaviour
 
     public BaseState Actualstate;
 
- 
+
     [SerializeField] float NormalVelocity;
     [SerializeField] float SprintVelocity;
     [SerializeField] float RotationSpeed;
@@ -37,6 +40,7 @@ public class PlayerController : MonoBehaviour
     public WalkState Walk;
     public LandingState LandingState;
     public RunState Run;
+    public FallState Fall;
 
     public Animator Animator1 { get => Animator; set => Animator = value; }
     public bool IsGrounded1 { get => IsGrounded; set => IsGrounded = value; }
@@ -67,6 +71,7 @@ public class PlayerController : MonoBehaviour
         Walk = new WalkState(this);
         LandingState = new LandingState(this);
         Run = new RunState(this);
+        Fall = new FallState(this);
 
         ChangeState(Idle, 0.05f);
 
@@ -92,7 +97,7 @@ public class PlayerController : MonoBehaviour
     {
         Controls.Player.Disable();
         Controls.Player.Jump.performed -= OnJump;
-        Controls.Player.Sprint.performed -= ToggleSprint;   
+        Controls.Player.Sprint.performed -= ToggleSprint;
     }
 
     public void MovePlayer(Vector2 Vector)
@@ -116,9 +121,12 @@ public class PlayerController : MonoBehaviour
 
         Rigid.linearVelocity = FinalVector;
 
-        Quaternion targetrotation = Quaternion.LookRotation(MoveVector);
+        if (MoveVector.sqrMagnitude > 0.001f)
+        {
+            Quaternion targetrotation = Quaternion.LookRotation(MoveVector);
 
-        transform.rotation = Quaternion.Slerp(transform.rotation, targetrotation, RotationSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetrotation, RotationSpeed * Time.deltaTime);
+        }
     }
 
     private void OnDrawGizmos()
@@ -143,12 +151,10 @@ public class PlayerController : MonoBehaviour
 
         if (IsSprinting1)
         {
-            Debug.Log("Esta corriendo");
             ChangeVelocity(SprintVelocity);
         }
         else
         {
-            Debug.Log("Esta caminando");
             ChangeVelocity(NormalVelocity);
         }
     }
@@ -168,5 +174,13 @@ public class PlayerController : MonoBehaviour
         Actualstate = state;
         this.TransitionTime1 = TransitionTime;
         Actualstate.Enter();
+    }
+
+    public IEnumerator ResetLandingLayer()
+    {
+        yield return new WaitUntil(() => Animator1.GetCurrentAnimatorStateInfo(1).IsName("Landing") && Animator1.GetCurrentAnimatorStateInfo(1).normalizedTime >= 1f);
+
+        Animator1.CrossFade("Empty",0,1);
+        Animator1.SetLayerWeight(1,0);
     }
 }
