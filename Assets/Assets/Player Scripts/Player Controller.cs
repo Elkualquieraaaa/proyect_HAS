@@ -41,6 +41,8 @@ public class PlayerController : MonoBehaviour
     public LandingState LandingState;
     public RunState Run;
     public FallState Fall;
+    public DeadState Dead;
+    public AttackState Attack;
 
     public Animator Animator1 { get => Animator; set => Animator = value; }
     public bool IsGrounded1 { get => IsGrounded; set => IsGrounded = value; }
@@ -62,6 +64,7 @@ public class PlayerController : MonoBehaviour
 
         Controls.Player.Jump.performed += OnJump;
         Controls.Player.Sprint.performed += ToggleSprint;
+        Controls.Player.Attack.performed += OnAttack;
         Controls.Player.Enable();
     }
     void Start()
@@ -72,6 +75,8 @@ public class PlayerController : MonoBehaviour
         LandingState = new LandingState(this);
         Run = new RunState(this);
         Fall = new FallState(this);
+        Dead = new DeadState(this);
+        Attack = new AttackState(this);
 
         ChangeState(Idle, 0.05f);
 
@@ -95,9 +100,10 @@ public class PlayerController : MonoBehaviour
 
     private void OnDisable()
     {
-        Controls.Player.Disable();
         Controls.Player.Jump.performed -= OnJump;
+        Controls.Player.Attack.performed -= OnAttack;
         Controls.Player.Sprint.performed -= ToggleSprint;
+        Controls.Player.Disable();
     }
 
     public void MovePlayer(Vector2 Vector)
@@ -142,6 +148,14 @@ public class PlayerController : MonoBehaviour
         {
             Rigid.AddForce(Vector3.up * JumpForce, ForceMode.Impulse);
             ChangeState(Jump, 0.05f);
+        }
+    }
+
+    private void OnAttack(InputAction.CallbackContext context)
+    {
+        if (IsGrounded1)
+        {
+            ChangeState(Attack, 0.05f);
         }
     }
 
