@@ -153,7 +153,7 @@ public class PlayerController : MonoBehaviour
 
     private void OnAttack(InputAction.CallbackContext context)
     {
-        if (IsGrounded1)
+        if (IsGrounded1 && Actualstate != Attack)
         {
             ChangeState(Attack, 0.05f);
         }
@@ -188,6 +188,7 @@ public class PlayerController : MonoBehaviour
         Actualstate = state;
         this.TransitionTime1 = TransitionTime;
         Actualstate.Enter();
+        Debug.Log("El estado actual es "+ Actualstate);
     }
 
     public IEnumerator ResetLandingLayer()
